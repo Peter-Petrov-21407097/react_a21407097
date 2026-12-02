@@ -25,13 +25,15 @@ export default function Jokes() {
     const { data: jokes, error, isLoading } =
         useSWR<Joke[]>(API_URL, fetcher);
 
+    
+
     const { data: joke } = useSWR<Joke>(
         id ? API_URL + id : null,
         fetcher
     );
 
     // C. Transformação de dados
-    const lista = jokes ?? [];
+    const lista = jokes??[];
 
     // D. Funções utilitárias
     function voltar() {
@@ -45,6 +47,8 @@ export default function Jokes() {
 
     // F. Efeitos
     // O useSWR gere os pedidos à API.
+
+    
 
     // G. Renderização
     return (

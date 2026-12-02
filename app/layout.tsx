@@ -30,6 +30,7 @@ export default function RootLayout({
                         <Link href="/contador">Contador</Link>
                         <Link href="/input">Inputs</Link>
                         <Link href="/relogio">Relógio</Link>
+                        <Link href="/jokes">Jokes</Link>
                     </nav>
                 </header>
 

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { url } from "inspector";
 import { useState } from "react";
 import useSWR from "swr";
 
@@ -10,8 +11,19 @@ interface Joke {
     setup: string;
     punchline: string;
 }
+/* Rotas */
+/* app/api/amigos/[id]/route.ts          */
 
-const API_URL = "https://jokes.pw.deisi.ulusofona.pt/api/jokes/";
+export async function GET(request: Request,
+      { params }: { params: Promise<{ id: string }>}){
+const { id } = await params;
+
+const url=`https://jokes.pw.deisi.ulusofona.pt/api/docs"/${id}`
+const res = await fetch(url)
+const data = await res.json()
+return Response.json(data, { status: 200 })
+}
+
 
 const fetcher = (url: string) =>
     fetch(url).then(response => response.json())
@@ -23,12 +35,11 @@ export default function Jokes() {
 
     // B. Fetch de dados
     const { data: jokes, error, isLoading } =
-        useSWR<Joke[]>(API_URL, fetcher);
+        useSWR<Joke[]>(url, fetcher);
 
     
-
     const { data: joke } = useSWR<Joke>(
-        id ? API_URL + id : null,
+        id ? url  : null,
         fetcher
     );
 

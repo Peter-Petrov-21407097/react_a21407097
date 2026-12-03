@@ -32,8 +32,12 @@ async function JokeContent({
         <div className="flex flex-col gap-4">
 
             <h2 className="text-xl font-bold">
-                {joke.setup}
+                Joke #{joke.id}
             </h2>
+
+            <p className="text-lg font-medium">
+                {joke.setup}
+            </p>
 
             <p className="text-lg">
                 {joke.punchline}

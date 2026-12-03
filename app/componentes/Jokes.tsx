@@ -1,9 +1,8 @@
 
 "use client";
 
-import { url } from "inspector";
-import { useState } from "react";
 import useSWR from "swr";
+import Link from "next/link";
 
 interface Joke {
     id: number;
@@ -11,104 +10,48 @@ interface Joke {
     setup: string;
     punchline: string;
 }
-/* Rotas */
-/* app/api/amigos/[id]/route.ts          */
 
-export async function GET(request: Request,
-      { params }: { params: Promise<{ id: string }>}){
-const { id } = await params;
-
-const url=`https://jokes.pw.deisi.ulusofona.pt/api/docs"/${id}`
-const res = await fetch(url)
-const data = await res.json()
-return Response.json(data, { status: 200 })
-}
-
+const API_URL = "https://jokes.pw.deisi.ulusofona.pt/api/jokes/";
 
 const fetcher = (url: string) =>
-    fetch(url).then(response => response.json())
+    fetch(url).then(response => response.json());
 
 export default function Jokes() {
 
-    // A. Gestão de estados
-    const [id, setId] = useState<number | null>(null);
-
-    // B. Fetch de dados
     const { data: jokes, error, isLoading } =
-        useSWR<Joke[]>(url, fetcher);
+        useSWR<Joke[]>(API_URL, fetcher);
 
-    
-    const { data: joke } = useSWR<Joke>(
-        id ? url  : null,
-        fetcher
-    );
+    const lista = jokes ?? [];
 
-    // C. Transformação de dados
-    const lista = jokes??[];
-
-    // D. Funções utilitárias
-    function voltar() {
-        setId(null);
-    }
-
-    // E. Handlers
-    function selecionar(id: number) {
-        setId(id);
-    }
-
-    // F. Efeitos
-    // O useSWR gere os pedidos à API.
-
-    
-
-    // G. Renderização
     return (
         <div>
 
-            <h2>Jokes App</h2>
+            <h2 className="font-bold mb-3">
+                Jokes App
+            </h2>
 
-            {id === null ? (
+            {isLoading && <p>A carregar...</p>}
 
-                <div>
-                    {isLoading && <p>A carregar...</p>}
+            {error && <p>Erro ao carregar piadas.</p>}
 
-                    {error && <p>Erro ao carregar piadas.</p>}
+            {lista.map(joke => (
+                <div key={joke.id} className="mb-3">
 
-                    {lista.map(joke => (
-                        <div key={joke.id}>
+                    <p>{joke.setup}</p>
 
-                            <p>{joke.setup}</p>
+                    <p className="mt-3">{joke.punchline}</p>
 
-                            <p>{joke.punchline}</p>
+                    <Link
+                        href={`/jokes/${joke.id}`}
+                        className="inline-block mt-2 text-sm text-blue-700 underline hover:text-blue-900"
+                    >
+                        Detalhes
+                    </Link>
 
-                            <button onClick={() => selecionar(joke.id)}>
-                                Ver detalhes
-                            </button>
+                    <hr className="mt-2 border-gray-700" />
 
-                            <hr />
-
-                        </div>
-                    ))}
                 </div>
-
-            ) : (
-
-                <div>
-                    <button onClick={voltar}>
-                        Voltar
-                    </button>
-
-                    {joke && (
-                        <div>
-                            <p>ID: {joke.id}</p>
-                            <p>Tipo: {joke.type}</p>
-                            <p>Setup: {joke.setup}</p>
-                            <p>Punchline: {joke.punchline}</p>
-                        </div>
-                    )}
-                </div>
-
-            )}
+            ))}
 
         </div>
     );

@@ -1,10 +1,14 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import type { Product } from '@/models/interfaces';
 import ProdutoCard from '@/app/componentes/ProdutoCard';
+
+interface CartItem {
+    id: number;
+    quantidade: number;
+}
 
 const API_URL = 'https://deisishop.pw.deisi.ulusofona.pt';
 
@@ -27,6 +31,26 @@ export default function ProdutosPage() {
     const [search, setSearch] = useState('');
     const [filteredData, setFilteredData] = useState<Product[]>([]);
     const [sortOption, setSortOption] = useState('default');
+    const [cart, setCart] = useState<CartItem[]>([]);
+    const [cartLoaded, setCartLoaded] = useState(false);
+
+// Carregar o carrinho do localStorage
+    useEffect(() => {
+        const cartGuardado = localStorage.getItem('cesto');
+
+        if (cartGuardado) {
+            setCart(JSON.parse(cartGuardado));
+        }
+
+    setCartLoaded(true);
+    }, []);
+
+    // Guardar o carrinho sempre que for atualizado
+    useEffect(() => {
+        if (cartLoaded) {
+            localStorage.setItem('cesto', JSON.stringify(cart));
+        }
+    }, [cart, cartLoaded]);
 
     useEffect(() => {
         if (data) {
@@ -64,6 +88,34 @@ export default function ProdutosPage() {
                 return 0;
         }
     });
+
+        function adicionarAoCesto(id: number) {
+        const produto = data?.find((item) => item.id === id);
+
+        if (!produto) {
+            return;
+        }
+
+        const artigoExistente = cart.find((artigo) => artigo.id === id);
+
+        if (artigoExistente) {
+            setCart(
+                cart.map((artigo) =>
+                    artigo.id === id
+                        ? { ...artigo, quantidade: artigo.quantidade + 1 }
+                        : artigo
+                )
+            );
+        } else {
+            setCart([
+                ...cart,
+                {
+                    id: produto.id,
+                    quantidade: 1,
+                },
+            ]);
+        }
+    }
 
     return (
         <div className="loja-page">

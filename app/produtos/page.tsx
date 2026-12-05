@@ -33,6 +33,13 @@ export default function ProdutosPage() {
     const [sortOption, setSortOption] = useState('default');
     const [cart, setCart] = useState<CartItem[]>([]);
     const [cartLoaded, setCartLoaded] = useState(false);
+    
+    // Dados para finalizar a compra
+    const [nome, setNome] = useState('');
+    const [estudante, setEstudante] = useState(false);
+    const [cupao, setCupao] = useState('');
+    const [respostaCompra, setRespostaCompra] = useState('');
+    const [checkoutAberto, setCheckoutAberto] = useState(false);
 
 // Carregar o carrinho do localStorage
     useEffect(() => {
@@ -117,6 +124,8 @@ export default function ProdutosPage() {
         }
     }
 
+    
+
         // Produtos existentes no carrinho
     const produtosNoCesto = cart.flatMap((artigo) => {
         const produto = data?.find((item) => item.id === artigo.id);
@@ -198,9 +207,193 @@ export default function ProdutosPage() {
         setCart([]);
     }
 
+<div className="mt-8 border-t pt-6">
+
+    {!checkoutAberto ? (
+        <button
+            type="button"
+            onClick={() => setCheckoutAberto(true)}
+            className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+        >
+            Finalizar compra
+        </button>
+    ) : (
+        <>
+            <h3 className="text-xl font-bold mb-4">
+                Finalizar compra
+            </h3>
+
+            <div className="flex flex-wrap items-end gap-4">
+
+                <div>
+                    <label htmlFor="nome" className="block font-medium mb-1">
+                        Nome:
+                    </label>
+
+                    <input
+                        id="nome"
+                        type="text"
+                        value={nome}
+                        onChange={(event) => setNome(event.target.value)}
+                        placeholder="O seu nome"
+                        className="border rounded-lg p-2"
+                    />
+                </div>
+
+                <div className="flex items-center gap-2 pb-2">
+                    <input
+                        id="estudante"
+                        type="checkbox"
+                        checked={estudante}
+                        onChange={(event) => setEstudante(event.target.checked)}
+                    />
+
+                    <label htmlFor="estudante">
+                        Sou estudante:
+                    </label>
+                </div>
+
+                <div>
+                    <label htmlFor="cupao" className="block font-medium mb-1">
+                        Cupão de desconto:
+                    </label>
+
+                    <input
+                        id="cupao"
+                        type="text"
+                        value={cupao}
+                        onChange={(event) => setCupao(event.target.value)}
+                        placeholder="Código do cupão"
+                        className="border rounded-lg p-2"
+                    />
+                </div>
+
+                <button
+                    type="button"
+                    onClick={finalizarCompra}
+                    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                    Comprar
+                </button>
+
+            </div>
+
+            {respostaCompra && (
+                <p className="mt-4 font-medium">
+                    {respostaCompra}
+                </p>
+            )}
+        </>
+    )}
+</div>
+
+
+
+async function finalizarCompra() {
+    if (cart.length === 0) {
+        setRespostaCompra('O cesto está vazio.');
+        return;
+    }
+
+    if (nome.trim() === '') {
+        setRespostaCompra('Introduza o seu nome.');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/buy`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                products: cart.flatMap((artigo) =>
+                    Array(artigo.quantidade).fill(artigo.id)
+                ),
+                name: nome.trim(),
+                student: estudante,
+                coupon: cupao.trim(),
+            }),
+        });
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                resultado.message || 'Erro ao realizar a compra.'
+            );
+        }
+
+        setRespostaCompra(
+            `${resultado.message} Total: ${formatarPreco(Number(resultado.totalCost))}. Referência: ${resultado.reference}`
+        );
+
+        setCart([]);
+        setNome('');
+        setEstudante(false);
+        setCupao('');
+
+    } catch (error) {
+        if (error instanceof Error) {
+            setRespostaCompra(error.message);
+        } else {
+            setRespostaCompra('Erro ao realizar a compra.');
+        }
+    }
+}
+
     return (
         <div className="loja-page">
-                        <section className="bg-white rounded-xl shadow-md p-6 mt-8">
+                        
+            <h1>Produtos</h1>
+
+            <div className="flex flex-wrap gap-4 mb-4">
+
+                <div>
+                    <label htmlFor="pesquisa" className="block font-medium">
+                        Procurar:
+                    </label>
+
+                    <input
+                        id="pesquisa"
+                        type="text"
+                        placeholder="Pesquisar produtos..."
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                    />
+                </div>
+
+                <div>
+                    <label htmlFor="ordenar" className="block font-medium">
+                        Ordenar:
+                    </label>
+
+                    <select
+                        id="ordenar"
+                        value={sortOption}
+                        onChange={(event) => setSortOption(event.target.value)}
+                    >
+                        <option value="default">Ordem original</option>
+                        <option value="nome-asc">Nome crescente (A-Z)</option>
+                        <option value="nome-desc">Nome decrescente (Z-A)</option>
+                        <option value="preco-asc">Preço crescente</option>
+                        <option value="preco-desc">Preço decrescente</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {sortedData.map((produto) => (
+                    <ProdutoCard
+                        key={produto.id}
+                        produto={produto}
+                        onAdicionar={adicionarAoCesto}
+                    />
+                ))}
+            </div>
+
+            <section className="bg-white rounded-xl shadow-md p-6 mt-8">
 
                 <h2 className="text-2xl font-bold mb-4">
                     Cesto de compras
@@ -254,53 +447,6 @@ export default function ProdutosPage() {
                 </button>
 
             </section>
-            <h1>Produtos</h1>
-
-            <div className="flex flex-wrap gap-4 mb-4">
-
-                <div>
-                    <label htmlFor="pesquisa" className="block font-medium">
-                        Procurar:
-                    </label>
-
-                    <input
-                        id="pesquisa"
-                        type="text"
-                        placeholder="Pesquisar produtos..."
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                    />
-                </div>
-
-                <div>
-                    <label htmlFor="ordenar" className="block font-medium">
-                        Ordenar:
-                    </label>
-
-                    <select
-                        id="ordenar"
-                        value={sortOption}
-                        onChange={(event) => setSortOption(event.target.value)}
-                    >
-                        <option value="default">Ordem original</option>
-                        <option value="nome-asc">Nome crescente (A-Z)</option>
-                        <option value="nome-desc">Nome decrescente (Z-A)</option>
-                        <option value="preco-asc">Preço crescente</option>
-                        <option value="preco-desc">Preço decrescente</option>
-                    </select>
-                </div>
-
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {sortedData.map((produto) => (
-                    <ProdutoCard
-                        key={produto.id}
-                        produto={produto}
-                        onAdicionar={adicionarAoCesto}
-                    />
-                ))}
-            </div>
         </div>
     );
 }

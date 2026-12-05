@@ -40,6 +40,10 @@ export default function ProdutoCard({
                 {produto.title}
             </h2>
 
+            <p className="text-sm text-gray-600 mt-2 line-clamp-3">
+                {produto.description}
+            </p>
+
             <button
                 type="button"
                 onClick={() => onAdicionar(produto.id)}

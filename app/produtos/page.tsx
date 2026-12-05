@@ -162,6 +162,7 @@ export default function ProdutosPage() {
                     <ProdutoCard
                         key={produto.id}
                         produto={produto}
+                        onAdicionar={adicionarAoCesto}
                     />
                 ))}
             </div>

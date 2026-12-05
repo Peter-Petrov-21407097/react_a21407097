@@ -1,13 +1,16 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Product } from '@/models/interfaces';
 
 interface ProdutoCardProps {
     produto: Product;
+    onAdicionar: (id: number) => void;
 }
 
-export default function ProdutoCard({ produto }: ProdutoCardProps) {
+export default function ProdutoCard({
+    produto,
+    onAdicionar
+}: ProdutoCardProps) {
 
     const imagem = produto.image
         ? produto.image.startsWith('http')
@@ -19,10 +22,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
         <div className="bg-white rounded-xl shadow-md p-4">
 
             {imagem && (
-                <Link
-                    href={`/produtos/${produto.id}`}
-                    className="block"
-                >
+                <Link href={`/produtos/${produto.id}`}>
                     <div className="relative w-full h-48 mb-3">
                         <Image
                             src={imagem}
@@ -39,6 +39,14 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
             <h2 className="font-bold text-lg">
                 {produto.title}
             </h2>
+
+            <button
+                type="button"
+                onClick={() => onAdicionar(produto.id)}
+                className="mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+                Adicionar ao cesto
+            </button>
 
         </div>
     );

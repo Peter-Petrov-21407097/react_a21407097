@@ -1,5 +1,6 @@
 
 import Image from 'next/image';
+import { useId } from 'react';
 import type { Product } from '@/models/interfaces';
 
 interface ProdutoDetalheProps {
@@ -7,6 +8,9 @@ interface ProdutoDetalheProps {
 }
 
 export default function ProdutoDetalhe({ produto }: ProdutoDetalheProps) {
+
+    const id = useId().replace(/:/g, '');
+
     const imagem = produto.image
         ? produto.image.startsWith('http')
             ? produto.image
@@ -18,8 +22,11 @@ export default function ProdutoDetalhe({ produto }: ProdutoDetalheProps) {
         currency: 'EUR',
     }).format(Number(produto.price));
 
+    const classificacao = Math.max(0, Math.min(5, produto.rating.rate));
+
     return (
         <article className="bg-white rounded-xl shadow-md p-6 flex flex-col gap-4">
+
             <h1 className="text-2xl font-bold">
                 {produto.title}
             </h1>
@@ -39,18 +46,85 @@ export default function ProdutoDetalhe({ produto }: ProdutoDetalheProps) {
 
             <p>{produto.description}</p>
 
-            <p>
-                **Categoria:** {produto.category}
-            </p>
+            <div>
+                <h2 className="text-xl font-bold mb-1">
+                    Categoria
+                </h2>
+                <p>{produto.category}</p>
+            </div>
 
-            <p>
-                **Preço:** {preco}
-            </p>
+            <div>
+                <h2 className="text-xl font-bold mb-1">
+                    Preço
+                </h2>
+                <p>{preco}</p>
+            </div>
 
-            <p>
-                **Classificação:** {produto.rating.rate}/5
-                ({produto.rating.count} avaliações)
-            </p>
+            <div>
+                <h2 className="text-xl font-bold mb-2">
+                    Classificação
+                </h2>
+
+                <div className="flex items-center gap-2 flex-wrap">
+
+                    <div className="flex items-center gap-1">
+
+                        {[0, 1, 2, 3, 4].map((estrela) => {
+
+                            const preenchimento = Math.max(
+                                0,
+                                Math.min(1, classificacao - estrela)
+                            );
+
+                            const clipId = `${id}-estrela-${estrela}`;
+
+                            return (
+                                <svg
+                                    key={estrela}
+                                    viewBox="0 0 100 100"
+                                    className="w-7 h-7 shrink-0"
+                                >
+                                    <defs>
+                                        <clipPath id={clipId}>
+                                            <rect
+                                                x="0"
+                                                y="0"
+                                                width={preenchimento * 100}
+                                                height="100"
+                                            />
+                                        </clipPath>
+                                    </defs>
+
+                                    <path
+                                        d="M50 5 L61 36 L94 36 L68 56 L78 90 L50 70 L22 90 L32 56 L6 36 L39 36 Z"
+                                        fill="none"
+                                        stroke="#D1D5DB"
+                                        strokeWidth="5"
+                                        strokeLinejoin="round"
+                                    />
+
+                                    <path
+                                        d="M50 5 L61 36 L94 36 L68 56 L78 90 L50 70 L22 90 L32 56 L6 36 L39 36 Z"
+                                        fill="#E5A000"
+                                        clipPath={`url(#${clipId})`}
+                                    />
+                                </svg>
+                            );
+                        })}
+
+                    </div>
+
+                    <span className="font-semibold">
+                        {classificacao.toFixed(1)}/5
+                    </span>
+
+                    <span className="text-gray-600">
+                        ({produto.rating.count} avaliações)
+                    </span>
+
+                </div>
+            </div>
+
         </article>
     );
 }

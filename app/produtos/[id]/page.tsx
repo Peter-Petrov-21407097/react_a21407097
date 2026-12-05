@@ -1,72 +1,57 @@
 
-import Image from 'next/image';
-import { notFound } from 'next/navigation';
+'use client';
+
+import { useParams, useRouter } from 'next/navigation';
+import useSWR from 'swr';
 import type { Product } from '@/models/interfaces';
+import ProdutoDetalhe from '@/app/componentes/ProdutoDetalhe';
 
 const API_URL = 'https://deisishop.pw.deisi.ulusofona.pt';
 
-async function obterProduto(id: string): Promise<Product> {
-    const response = await fetch(`${API_URL}/products/${id}`, {
-        cache: 'no-store',
-    });
+const fetcher = async (url: string): Promise<Product> => {
+    const response = await fetch(url);
 
     if (!response.ok) {
-        notFound();
+        throw new Error('Erro ao carregar o produto.');
     }
 
     return response.json();
-}
+};
 
-export default async function ProdutoPage({
-    params,
-}: {
-    params: Promise<{ id: string }>;
-}) {
-    const { id } = await params;
-    const produto = await obterProduto(id);
+export default function ProdutoPage() {
+    const params = useParams();
+    const router = useRouter();
 
-    const imagem = produto.image
-        ? produto.image.startsWith('http')
-            ? produto.image
-            : `${API_URL}/${produto.image.replace(/^\/+/, '')}`
-        : null;
+    const id = params.id;
 
-    const preco = new Intl.NumberFormat('pt-PT', {
-        style: 'currency',
-        currency: 'EUR',
-    }).format(Number(produto.price));
+    const { data, error, isLoading } = useSWR<Product>(
+        id ? `${API_URL}/products/${id}` : null,
+        fetcher
+    );
+
+    if (isLoading) {
+        return <p>A carregar produto...</p>;
+    }
+
+    if (error) {
+        return <p>Erro: {error.message}</p>;
+    }
+
+    if (!data) {
+        return <p>Produto não encontrado.</p>;
+    }
 
     return (
-        <div className="flex flex-col gap-5">
-            <h1>{produto.title}</h1>
+        <div className="flex flex-col gap-4">
+            <ProdutoDetalhe produto={data} />
 
-            {imagem && (
-                <div className="relative w-full h-80">
-                    <Image
-                        src={imagem}
-                        alt={produto.title}
-                        fill
-                        unoptimized
-                        className="object-contain"
-                        sizes="(max-width: 768px) 100vw, 600px"
-                    />
-                </div>
-            )}
-
-            <p>{produto.description}</p>
-
-            <p>
-                **Categoria:** {produto.category}
-            </p>
-
-            <p>
-                **Preço:** {preco}
-            </p>
-
-            <p>
-                **Classificação:** {produto.rating.rate}/5
-                ({produto.rating.count} avaliações)
-            </p>
+            <button
+                type="button"
+                onClick={() => router.push('/produtos')}
+                className="bg-white rounded-lg shadow px-4 py-2 hover:bg-gray-100"
+            >
+                Voltar aos produtos
+            </button>
         </div>
     );
 }

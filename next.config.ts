@@ -9,15 +9,6 @@ const nextConfig: NextConfig = {
     cacheComponents: true,
     partialPrefetching: true,
 
-    images: {
-        remotePatterns: [
-            {
-                protocol: "https",
-                hostname: "deisishop.pythonanywhere.com",
-            },
-        ],
-    },
-
     turbopack: {
         rules: {
             "*.css": {
@@ -25,6 +16,15 @@ const nextConfig: NextConfig = {
                 as: "*.css",
             },
         },
+    },
+
+    images: {
+        remotePatterns: [
+            {
+                protocol: "https",
+                hostname: "deisishop.pw.deisi.ulusofona.pt",
+            },
+        ],
     },
 };
 

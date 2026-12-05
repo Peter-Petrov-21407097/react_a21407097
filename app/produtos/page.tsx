@@ -26,6 +26,7 @@ export default function ProdutosPage() {
 
     const [search, setSearch] = useState('');
     const [filteredData, setFilteredData] = useState<Product[]>([]);
+    const [sortOption, setSortOption] = useState('default');
 
     useEffect(() => {
         if (data) {
@@ -45,19 +46,67 @@ export default function ProdutosPage() {
         return <p>Erro: {error.message}</p>;
     }
 
+    const sortedData = [...filteredData].sort((a, b) => {
+        switch (sortOption) {
+            case 'nome-asc':
+                return a.title.localeCompare(b.title);
+
+            case 'nome-desc':
+                return b.title.localeCompare(a.title);
+
+            case 'preco-asc':
+                return Number(a.price) - Number(b.price);
+
+            case 'preco-desc':
+                return Number(b.price) - Number(a.price);
+
+            default:
+                return 0;
+        }
+    });
+
     return (
         <div className="loja-page">
             <h1>Produtos</h1>
 
-            <input
-                type="text"
-                placeholder="Pesquisar produtos..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-            />
+            <div className="flex flex-wrap gap-4 mb-4">
+
+                <div>
+                    <label htmlFor="pesquisa" className="block font-medium">
+                        Procurar:
+                    </label>
+
+                    <input
+                        id="pesquisa"
+                        type="text"
+                        placeholder="Pesquisar produtos..."
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                    />
+                </div>
+
+                <div>
+                    <label htmlFor="ordenar" className="block font-medium">
+                        Ordenar:
+                    </label>
+
+                    <select
+                        id="ordenar"
+                        value={sortOption}
+                        onChange={(event) => setSortOption(event.target.value)}
+                    >
+                        <option value="default">Ordem original</option>
+                        <option value="nome-asc">Nome crescente (A-Z)</option>
+                        <option value="nome-desc">Nome decrescente (Z-A)</option>
+                        <option value="preco-asc">Preço crescente</option>
+                        <option value="preco-desc">Preço decrescente</option>
+                    </select>
+                </div>
+
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {filteredData.map((produto) => (
+                {sortedData.map((produto) => (
                     <ProdutoCard
                         key={produto.id}
                         produto={produto}

@@ -1,5 +1,6 @@
 
 import Image from 'next/image';
+import Link from 'next/link';
 import type { Product } from '@/models/interfaces';
 
 interface ProdutoCardProps {
@@ -18,16 +19,21 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
         <div className="bg-white rounded-xl shadow-md p-4">
 
             {imagem && (
-                <div className="relative w-full h-48 mb-3">
-                    <Image
-                        src={imagem}
-                        alt={produto.title}
-                        fill
-                        unoptimized
-                        className="object-contain"
-                        sizes="(max-width: 768px) 100vw, 300px"
-                    />
-                </div>
+                <Link
+                    href={`/produtos/${produto.id}`}
+                    className="block"
+                >
+                    <div className="relative w-full h-48 mb-3">
+                        <Image
+                            src={imagem}
+                            alt={produto.title}
+                            fill
+                            unoptimized
+                            className="object-contain"
+                            sizes="(max-width: 768px) 100vw, 300px"
+                        />
+                    </div>
+                </Link>
             )}
 
             <h2 className="font-bold text-lg">

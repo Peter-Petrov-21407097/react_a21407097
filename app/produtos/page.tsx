@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import type { Product } from '@/models/interfaces';
 import ProdutoCard from '@/app/componentes/ProdutoCard';
@@ -23,6 +24,19 @@ export default function ProdutosPage() {
         fetcher
     );
 
+    const [search, setSearch] = useState('');
+    const [filteredData, setFilteredData] = useState<Product[]>([]);
+
+    useEffect(() => {
+        if (data) {
+            const resultado = data.filter((produto) =>
+                produto.title.toLowerCase().includes(search.toLowerCase())
+            );
+
+            setFilteredData(resultado);
+        }
+    }, [search, data]);
+
     if (isLoading) {
         return <p>A carregar produtos...</p>;
     }
@@ -35,16 +49,21 @@ export default function ProdutosPage() {
         <div>
             <h1>Produtos</h1>
 
-            {data && (
-                <div>
-                    {data.map((produto) => (
-                        <ProdutoCard
-                            key={produto.id}
-                            produto={produto}
-                        />
-                    ))}
-                </div>
-            )}
+            <input
+                type="text"
+                placeholder="Pesquisar produtos..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+            />
+
+            <div>
+                {filteredData.map((produto) => (
+                    <ProdutoCard
+                        key={produto.id}
+                        produto={produto}
+                    />
+                ))}
+            </div>
         </div>
     );
 }

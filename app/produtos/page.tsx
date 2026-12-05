@@ -46,7 +46,7 @@ export default function ProdutosPage() {
     }
 
     return (
-        <div className="pagina-produtos">
+        <div className="loja-page">
             <h1>Produtos</h1>
 
             <input

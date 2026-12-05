@@ -44,3 +44,45 @@ ul {
 }
 
 li {margin-top: 6px;}
+
+
+/* Loja DEISI Shop */
+
+body:has(.loja-page) {
+    background-image: url("https://cdn.pixabay.com/photo/2016/06/02/02/33/triangles-1430105_1280.png");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+/* Retirar o painel azul apenas na página da loja */
+
+body:has(.loja-page) main {
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+}
+
+/* Cabeçalho e rodapé da loja */
+
+body:has(.loja-page) header,
+body:has(.loja-page) footer {
+    background-color: rgb(255 255 255 / 90%);
+    border-radius: 10px;
+    padding: 20px;
+    width: 100%;
+}
+
+/* Área principal da loja */
+
+.loja-page {
+    width: 100%;
+    padding: 20px;
+    background-color: rgb(255 255 255 / 94%);
+    border: 1px solid #ccc;
+    border-radius: 10px;
+}
+

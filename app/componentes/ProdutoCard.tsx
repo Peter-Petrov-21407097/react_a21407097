@@ -40,7 +40,7 @@ export default function ProdutoCard({
                 {produto.title}
             </h2>
 
-            <p className="text-sm text-gray-600 mt-2 line-clamp-3">
+            <p className="text-sm text-gray-600 mt-2">
                 {produto.description}
             </p>
 

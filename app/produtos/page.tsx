@@ -207,88 +207,6 @@ export default function ProdutosPage() {
         setCart([]);
     }
 
-<div className="mt-8 border-t pt-6">
-
-    {!checkoutAberto ? (
-        <button
-            type="button"
-            onClick={() => setCheckoutAberto(true)}
-            className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-        >
-            Finalizar compra
-        </button>
-    ) : (
-        <>
-            <h3 className="text-xl font-bold mb-4">
-                Finalizar compra
-            </h3>
-
-            <div className="flex flex-wrap items-end gap-4">
-
-                <div>
-                    <label htmlFor="nome" className="block font-medium mb-1">
-                        Nome:
-                    </label>
-
-                    <input
-                        id="nome"
-                        type="text"
-                        value={nome}
-                        onChange={(event) => setNome(event.target.value)}
-                        placeholder="O seu nome"
-                        className="border rounded-lg p-2"
-                    />
-                </div>
-
-                <div className="flex items-center gap-2 pb-2">
-                    <input
-                        id="estudante"
-                        type="checkbox"
-                        checked={estudante}
-                        onChange={(event) => setEstudante(event.target.checked)}
-                    />
-
-                    <label htmlFor="estudante">
-                        Sou estudante:
-                    </label>
-                </div>
-
-                <div>
-                    <label htmlFor="cupao" className="block font-medium mb-1">
-                        Cupão de desconto:
-                    </label>
-
-                    <input
-                        id="cupao"
-                        type="text"
-                        value={cupao}
-                        onChange={(event) => setCupao(event.target.value)}
-                        placeholder="Código do cupão"
-                        className="border rounded-lg p-2"
-                    />
-                </div>
-
-                <button
-                    type="button"
-                    onClick={finalizarCompra}
-                    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                    Comprar
-                </button>
-
-            </div>
-
-            {respostaCompra && (
-                <p className="mt-4 font-medium">
-                    {respostaCompra}
-                </p>
-            )}
-        </>
-    )}
-</div>
-
-
-
 async function finalizarCompra() {
     if (cart.length === 0) {
         setRespostaCompra('O cesto está vazio.');
@@ -437,14 +355,98 @@ async function finalizarCompra() {
                     Total: <strong>{formatarPreco(precoTotal)}</strong>
                 </p>
 
-                <button
-                    type="button"
-                    onClick={limparCesto}
-                    disabled={cart.length === 0}
-                    className="mt-4 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50"
-                >
+                                <button onClick={limparCesto}>
                     Limpar cesto
                 </button>
+
+                
+<button
+    type="button"
+    onClick={limparCesto}
+    disabled={cart.length === 0}
+    className="mt-4 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50"
+>
+    Limpar cesto
+</button>
+
+<div className="mt-8 border-t pt-6">
+
+    {!checkoutAberto ? (
+        <button
+            type="button"
+            onClick={() => setCheckoutAberto(true)}
+            className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+        >
+            Finalizar compra
+        </button>
+    ) : (
+        <>
+            <h3 className="text-xl font-bold mb-4">
+                Finalizar compra
+            </h3>
+
+            <div className="flex flex-wrap items-end gap-4">
+
+                <div>
+                    <label htmlFor="nome" className="block font-medium mb-1">
+                        Nome:
+                    </label>
+                    <input
+                        id="nome"
+                        type="text"
+                        value={nome}
+                        onChange={(event) => setNome(event.target.value)}
+                        placeholder="O seu nome"
+                        className="border rounded-lg p-2"
+                    />
+                </div>
+
+                <div className="flex items-center gap-2 pb-2">
+                    <input
+                        id="estudante"
+                        type="checkbox"
+                        checked={estudante}
+                        onChange={(event) => setEstudante(event.target.checked)}
+                    />
+                    <label htmlFor="estudante">
+                        Sou estudante:
+                    </label>
+                </div>
+
+                <div>
+                    <label htmlFor="cupao" className="block font-medium mb-1">
+                        Cupão de desconto:
+                    </label>
+                    <input
+                        id="cupao"
+                        type="text"
+                        value={cupao}
+                        onChange={(event) => setCupao(event.target.value)}
+                        placeholder="Código do cupão"
+                        className="border rounded-lg p-2"
+                    />
+                </div>
+
+                <button
+                    type="button"
+                    onClick={finalizarCompra}
+                    className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                    Comprar
+                </button>
+
+            </div>
+
+            {respostaCompra && (
+                <p className="mt-4 font-medium">
+                    {respostaCompra}
+                </p>
+            )}
+        </>
+    )}
+
+</div>
+
 
             </section>
         </div>

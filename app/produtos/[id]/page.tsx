@@ -1,6 +1,7 @@
 
 'use client';
 
+import { Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import type { Product } from '@/models/interfaces';
@@ -18,14 +19,12 @@ const fetcher = async (url: string): Promise<Product> => {
     return response.json();
 };
 
-export default function ProdutoPage() {
-    const params = useParams();
+function ProdutoConteudo() {
+    const { id } = useParams<{ id: string }>();
     const router = useRouter();
 
-    const id = params.id;
-
     const { data, error, isLoading } = useSWR<Product>(
-        id ? `${API_URL}/products/${id}` : null,
+        `${API_URL}/products/${id}`,
         fetcher
     );
 
@@ -53,5 +52,13 @@ export default function ProdutoPage() {
                 Voltar aos produtos
             </button>
         </div>
+    );
+}
+
+export default function ProdutoPage() {
+    return (
+        <Suspense fallback={<p>A carregar produto...</p>}>
+            <ProdutoConteudo />
+        </Suspense>
     );
 }

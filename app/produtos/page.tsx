@@ -117,8 +117,143 @@ export default function ProdutosPage() {
         }
     }
 
+        // Produtos existentes no carrinho
+    const produtosNoCesto = cart.flatMap((artigo) => {
+        const produto = data?.find((item) => item.id === artigo.id);
+
+        return produto ? [{ ...artigo, produto }] : [];
+    });
+
+    // Quantidade total de unidades
+    const quantidadeTotal = cart.reduce(
+        (total, artigo) => total + artigo.quantidade,
+        0
+    );
+
+    // Formatar preços
+    function formatarPreco(preco: number) {
+        return new Intl.NumberFormat('pt-PT', {
+            style: 'currency',
+            currency: 'EUR',
+        }).format(preco);
+    }
+
+    // Preço total
+    const precoTotal = produtosNoCesto.reduce(
+        (total, artigo) =>
+            total + Number(artigo.produto.price) * artigo.quantidade,
+        0
+    );
+
+
+        function removerDoCesto(id: number, quantidadeRemover: number) {
+        const artigo = cart.find((item) => item.id === id);
+
+        if (!artigo) {
+            return;
+        }
+
+        if (
+            !Number.isInteger(quantidadeRemover) ||
+            quantidadeRemover < 1 ||
+            quantidadeRemover > artigo.quantidade
+        ) {
+            return;
+        }
+
+        const novaQuantidade = artigo.quantidade - quantidadeRemover;
+
+        if (novaQuantidade === 0) {
+            setCart(cart.filter((item) => item.id !== id));
+        } else {
+            setCart(
+                cart.map((item) =>
+                    item.id === id
+                        ? { ...item, quantidade: novaQuantidade }
+                        : item
+                )
+            );
+        }
+    }
+
+        function solicitarRemocao(id: number) {
+        const artigo = cart.find((item) => item.id === id);
+
+        if (!artigo) {
+            return;
+        }
+
+        const quantidade = prompt(
+            `Quantas unidades pretende remover? (1 a ${artigo.quantidade})`
+        );
+
+        if (quantidade === null || quantidade.trim() === '') {
+            return;
+        }
+
+        removerDoCesto(id, Number(quantidade));
+    }
+
+        function limparCesto() {
+        setCart([]);
+    }
+
     return (
         <div className="loja-page">
+                        <section className="bg-white rounded-xl shadow-md p-6 mt-8">
+
+                <h2 className="text-2xl font-bold mb-4">
+                    Cesto de compras
+                </h2>
+
+                <p className="mb-4">
+                    Produtos no cesto: {quantidadeTotal}
+                </p>
+
+                {produtosNoCesto.length === 0 ? (
+                    <p>O cesto está vazio.</p>
+                ) : (
+                    <ul className="space-y-3">
+                        {produtosNoCesto.map((artigo) => (
+                            <li
+                                key={artigo.id}
+                                className="flex flex-wrap items-center gap-3"
+                            >
+                                <span>
+                                    {artigo.produto.title} — {artigo.quantidade} ×{' '}
+                                    {formatarPreco(Number(artigo.produto.price))}
+                                    {' = '}
+                                    {formatarPreco(
+                                        Number(artigo.produto.price) * artigo.quantidade
+                                    )}
+                                </span>
+
+                                <button
+                                    type="button"
+                                    onClick={() => solicitarRemocao(artigo.id)}
+                                    className="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                                >
+                                    Remover
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                <p className="mt-5 text-lg">
+                    Total: <strong>{formatarPreco(precoTotal)}</strong>
+                </p>
+
+                <button
+                    type="button"
+                    onClick={limparCesto}
+                    disabled={cart.length === 0}
+                    className="mt-4 px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50"
+                >
+                    Limpar cesto
+                </button>
+
+            </section>
             <h1>Produtos</h1>
 
             <div className="flex flex-wrap gap-4 mb-4">

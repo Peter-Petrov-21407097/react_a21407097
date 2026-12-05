@@ -43,7 +43,7 @@ export default function ProdutoCard({
             <button
                 type="button"
                 onClick={() => onAdicionar(produto.id)}
-                className="mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="block mx-auto mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
                 Adicionar ao cesto
             </button>

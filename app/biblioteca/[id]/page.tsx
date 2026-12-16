@@ -23,7 +23,7 @@ function AutorConteudo() {
     const router = useRouter();
 
     const { data, error, isLoading } = useSWR<AutorDetalhe>(
-        `${API_URL}/autores/${id}/`,
+        `${API_URL}/autores/${id}`,
         fetcher
     );
 

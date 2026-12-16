@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import useSWR from 'swr';
+import Link from 'next/link';
 import type { Autor } from '@/models/interfaces';
 
 const API_URL = 'https://bib.pw.deisi.ulusofona.pt/api';
@@ -75,9 +76,10 @@ export default function BibliotecaPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {autoresFiltrados?.map((autor) => (
-                    <div
+                    <Link
                         key={autor.id}
-                        className="bg-white rounded-xl shadow-md p-4"
+                        href={`/biblioteca/${autor.id}`}
+                        className="block bg-white rounded-xl shadow-md p-4 hover:shadow-lg transition"
                     >
                         <h2 className="text-lg font-bold">
                             {autor.nome}
@@ -90,7 +92,7 @@ export default function BibliotecaPage() {
                         <p>
                             Nacionalidade: {autor.nacionalidade}
                         </p>
-                    </div>
+                    </Link>
                 ))}
             </div>
         </div>

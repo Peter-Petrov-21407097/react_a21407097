@@ -13,3 +13,21 @@ export interface Product {
     image: string | null;
     rating: Rating;
 }
+
+export interface Autor {
+    id: number;
+    nome: string;
+    ano_nascimento: number;
+    nacionalidade: string;
+}
+
+export interface Livro {
+    id: number;
+    titulo: string;
+    genero: string;
+    ano_publicacao: number;
+}
+
+export interface AutorDetalhe extends Autor {
+    livros: Livro[];
+}

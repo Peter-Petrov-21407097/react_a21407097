@@ -37,11 +37,11 @@ export default function BibliotecaPage() {
                 Biblioteca
             </h1>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
                 {data?.map((livro) => (
                     <div
                         key={livro.id}
-                        className="bg-white rounded-xl shadow-md p-4 flex flex-col"
+                        className="bg-white rounded-xl shadow-md p-4 flex flex-col min-w-0 break-words text-center"
                     >
                         <h2 className="text-lg font-bold mb-3">
                             {livro.titulo}
@@ -57,7 +57,7 @@ export default function BibliotecaPage() {
 
                         <Link
                             href={`/biblioteca/${livro.id}`}
-                            className="bg-white rounded-xl shadow-md p-4 text-center"
+                            className="mt-auto bg-blue-600 text-white rounded-lg px-4 py-2 text-center hover:bg-blue-700"
                         >
                             Detalhes
                         </Link>

@@ -4,31 +4,31 @@
 import { Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import useSWR from 'swr';
-import type { AutorDetalhe } from '@/models/interfaces';
+import type { LivroDetalhe } from '@/models/interfaces';
 
 const API_URL = 'https://bib.pw.deisi.ulusofona.pt/api';
 
-const fetcher = async (url: string): Promise<AutorDetalhe> => {
+const fetcher = async (url: string): Promise<LivroDetalhe> => {
     const response = await fetch(url);
 
     if (!response.ok) {
-        throw new Error('Erro ao carregar o autor.');
+        throw new Error('Erro ao carregar o livro.');
     }
 
     return response.json();
 };
 
-function AutorConteudo() {
+function LivroConteudo() {
     const { id } = useParams<{ id: string }>();
     const router = useRouter();
 
-    const { data, error, isLoading } = useSWR<AutorDetalhe>(
-        `${API_URL}/autores/${id}`,
+    const { data, error, isLoading } = useSWR<LivroDetalhe>(
+        `${API_URL}/livros/${id}/`,
         fetcher
     );
 
     if (isLoading) {
-        return <p>A carregar autor...</p>;
+        return <p>A carregar livro...</p>;
     }
 
     if (error) {
@@ -36,67 +36,62 @@ function AutorConteudo() {
     }
 
     if (!data) {
-        return <p>Autor não encontrado.</p>;
+        return <p>Livro não encontrado.</p>;
     }
 
     return (
-        <div className="bg-white/90 rounded-xl shadow-md p-6">
-            <h1 className="text-2xl font-bold mb-4">
-                {data.nome}
-            </h1>
+        <div className="flex flex-col gap-4">
+            <div className="bg-white rounded-xl shadow-md p-6">
+                <h1 className="text-2xl font-bold mb-4">
+                    {data.titulo}
+                </h1>
 
-            <p>
-                <strong>Ano de nascimento:</strong> {data.ano_nascimento}
-            </p>
+                <p>
+                    <strong>Género:</strong> {data.genero}
+                </p>
 
-            <p>
-                <strong>Nacionalidade:</strong> {data.nacionalidade}
-            </p>
+                <p>
+                    <strong>Ano de publicação:</strong> {data.ano_publicacao}
+                </p>
 
-            <h2 className="text-xl font-bold mt-6 mb-4">
-                Livros
-            </h2>
+                <h2 className="text-xl font-bold mt-6 mb-2">
+                    Excerto
+                </h2>
 
-            {data.livros.length === 0 ? (
-                <p>Este autor não tem livros registados.</p>
-            ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {data.livros.map((livro) => (
-                        <div
-                            key={livro.id}
-                            className="bg-white rounded-xl shadow-md p-4"
-                        >
-                            <h3 className="font-bold text-lg">
-                                {livro.titulo}
-                            </h3>
+                <p>{data.excerto}</p>
 
-                            <p>
-                                Género: {livro.genero}
-                            </p>
+                <h2 className="text-xl font-bold mt-6 mb-2">
+                    Autor
+                </h2>
 
-                            <p>
-                                Ano de publicação: {livro.ano_publicacao}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            )}
+                <p>
+                    <strong>Nome:</strong> {data.autor.nome}
+                </p>
+
+                <p>
+                    <strong>Ano de nascimento:</strong> {data.autor.ano_nascimento}
+                </p>
+
+                <p>
+                    <strong>Nacionalidade:</strong> {data.autor.nacionalidade}
+                </p>
+            </div>
 
             <button
                 type="button"
                 onClick={() => router.push('/biblioteca')}
-                className="mt-6 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+                className="bg-white rounded-lg shadow px-4 py-2 hover:bg-gray-100"
             >
-                Voltar aos autores
+                Voltar à biblioteca
             </button>
         </div>
     );
 }
 
-export default function AutorPage() {
+export default function LivroPage() {
     return (
-        <Suspense fallback={<p>A carregar autor...</p>}>
-            <AutorConteudo />
+        <Suspense fallback={<p>A carregar livro...</p>}>
+            <LivroConteudo />
         </Suspense>
     );
 }

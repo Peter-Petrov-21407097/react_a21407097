@@ -31,3 +31,13 @@ export interface Livro {
 export interface AutorDetalhe extends Autor {
     livros: Livro[];
 }
+
+export interface LivroDetalhe extends Livro {
+    excerto: string;
+    autor: Autor;
+}
+
+export interface LivroDetalhe extends Livro {
+    excerto: string;
+    autor: Autor;
+}

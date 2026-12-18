@@ -1,98 +1,67 @@
 
 'use client';
 
-import { useState } from 'react';
 import useSWR from 'swr';
 import Link from 'next/link';
-import type { Autor } from '@/models/interfaces';
+import type { Livro } from '@/models/interfaces';
 
 const API_URL = 'https://bib.pw.deisi.ulusofona.pt/api';
 
-const fetcher = async (url: string): Promise<Autor[]> => {
+const fetcher = async (url: string): Promise<Livro[]> => {
     const response = await fetch(url);
 
     if (!response.ok) {
-        throw new Error('Erro ao carregar os autores.');
+        throw new Error('Erro ao carregar os livros.');
     }
 
     return response.json();
 };
 
 export default function BibliotecaPage() {
-    const [nacionalidade, setNacionalidade] = useState('Todos');
-
-    const { data, error, isLoading } = useSWR<Autor[]>(
-        `${API_URL}/autores/`,
+    const { data, error, isLoading } = useSWR<Livro[]>(
+        `${API_URL}/livros/`,
         fetcher
     );
 
     if (isLoading) {
-        return <p>A carregar autores...</p>;
+        return <p>A carregar livros...</p>;
     }
 
     if (error) {
         return <p>Erro: {error.message}</p>;
     }
 
-    const nacionalidades = [
-        'Todos',
-        ...Array.from(
-            new Set(data?.map((autor) => autor.nacionalidade) || [])
-        )
-    ];
-
-    const autoresFiltrados = data?.filter((autor) =>
-        nacionalidade === 'Todos' ||
-        autor.nacionalidade === nacionalidade
-    );
-
     return (
         <div className="bg-white/90 rounded-xl shadow-md p-6">
-            <h1 className="text-2xl font-bold mb-4">
+            <h1 className="text-2xl font-bold mb-6">
                 Biblioteca
             </h1>
 
-            <div className="mb-6">
-                <label
-                    htmlFor="nacionalidade"
-                    className="block font-medium mb-2"
-                >
-                    Filtrar por nacionalidade:
-                </label>
-
-                <select
-                    id="nacionalidade"
-                    value={nacionalidade}
-                    onChange={(event) => setNacionalidade(event.target.value)}
-                    className="border rounded-lg p-2"
-                >
-                    {nacionalidades.map((pais) => (
-                        <option key={pais} value={pais}>
-                            {pais}
-                        </option>
-                    ))}
-                </select>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {autoresFiltrados?.map((autor) => (
-                    <Link
-                        key={autor.id}
-                        href={`/biblioteca/${autor.id}`}
-                        className="block bg-white rounded-xl shadow-md p-4 hover:shadow-lg transition"
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {data?.map((livro) => (
+                    <div
+                        key={livro.id}
+                        className="bg-white rounded-xl shadow-md p-4 flex flex-col"
                     >
-                        <h2 className="text-lg font-bold">
-                            {autor.nome}
+                        <h2 className="text-lg font-bold mb-3">
+                            {livro.titulo}
                         </h2>
 
-                        <p>
-                            Ano de nascimento: {autor.ano_nascimento}
+                        <p className="mb-2">
+                            Género: {livro.genero}
                         </p>
 
-                        <p>
-                            Nacionalidade: {autor.nacionalidade}
+                        <p className="mb-4">
+                            Ano de publicação: {livro.ano_publicacao}
                         </p>
-                    </Link>
+
+                        <Link
+                            href={`/biblioteca/${livro.id}`}
+                            className="mt-auto bg-blue-600 text-white text-center px-4 py-2 rounded-lg hover:bg-blue-700"
+                        >
+                            Detalhes
+                        </Link>
+                    </div>
                 ))}
             </div>
         </div>

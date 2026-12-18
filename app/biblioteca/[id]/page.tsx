@@ -46,7 +46,7 @@ function LivroConteudo() {
             <button
                 type="button"
                 onClick={() => router.push('/biblioteca')}
-                className="bg-white rounded-lg shadow px-4 py-2 hover:bg-gray-100"
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
             >
                 Voltar à biblioteca
             </button>

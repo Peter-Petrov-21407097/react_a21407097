@@ -57,7 +57,7 @@ export default function BibliotecaPage() {
 
                         <Link
                             href={`/biblioteca/${livro.id}`}
-                            className="mt-auto bg-blue-600 text-white text-center px-4 py-2 rounded-lg hover:bg-blue-700"
+                            className="bg-white rounded-xl shadow-md p-4 text-center"
                         >
                             Detalhes
                         </Link>

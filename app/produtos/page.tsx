@@ -268,7 +268,7 @@ async function finalizarCompra() {
             <div className="flex flex-wrap gap-4 mb-4">
 
                 <div>
-                    <label htmlFor="pesquisa" className="block font-medium">
+                    <label htmlFor="pesquisa" className="block font-medium mb-1">
                         Procurar:
                     </label>
 
@@ -278,18 +278,20 @@ async function finalizarCompra() {
                         placeholder="Pesquisar produtos..."
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
+                        className="w-full border border-blue-500 rounded-lg px-3 py-2 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                     />
                 </div>
 
                 <div>
-                    <label htmlFor="ordenar" className="block font-medium">
+                    <label htmlFor="ordenar" className="block font-medium mb-1">
                         Ordenar:
-                    </label>
+                </label>
 
                     <select
                         id="ordenar"
                         value={sortOption}
                         onChange={(event) => setSortOption(event.target.value)}
+                        className="w-full border border-blue-500 rounded-lg px-3 py-2 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
                     >
                         <option value="default">Ordem original</option>
                         <option value="nome-asc">Nome crescente (A-Z)</option>

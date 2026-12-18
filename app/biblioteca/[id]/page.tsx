@@ -1,10 +1,10 @@
-
 'use client';
 
 import { Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import type { LivroDetalhe } from '@/models/interfaces';
+import LivroDetalheComponente from '@/app/componentes/LivroDetalhe';
 
 const API_URL = 'https://bib.pw.deisi.ulusofona.pt/api';
 
@@ -41,41 +41,7 @@ function LivroConteudo() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="bg-white rounded-xl shadow-md p-6">
-                <h1 className="text-2xl font-bold mb-4">
-                    {data.titulo}
-                </h1>
-
-                <p>
-                    <strong>Género:</strong> {data.genero}
-                </p>
-
-                <p>
-                    <strong>Ano de publicação:</strong> {data.ano_publicacao}
-                </p>
-
-                <h2 className="text-xl font-bold mt-6 mb-2">
-                    Excerto
-                </h2>
-
-                <p>{data.excerto}</p>
-
-                <h2 className="text-xl font-bold mt-6 mb-2">
-                    Autor
-                </h2>
-
-                <p>
-                    <strong>Nome:</strong> {data.autor.nome}
-                </p>
-
-                <p>
-                    <strong>Ano de nascimento:</strong> {data.autor.ano_nascimento}
-                </p>
-
-                <p>
-                    <strong>Nacionalidade:</strong> {data.autor.nacionalidade}
-                </p>
-            </div>
+            <LivroDetalheComponente livro={data} />
 
             <button
                 type="button"

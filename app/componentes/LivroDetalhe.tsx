@@ -6,7 +6,7 @@ interface LivroDetalheProps {
 
 export default function LivroDetalhe({ livro }: LivroDetalheProps) {
     return (
-        <div className="bg-white rounded-xl shadow-md p-6">
+        <div className="bg-white rounded-xl shadow-md p-6 text-center">
             <h1 className="text-2xl font-bold mb-4">
                 {livro.titulo}
             </h1>
